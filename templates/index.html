@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Idea Validator Pro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="background">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-lightbulb"></i>
+                <h1>AI Idea Validator Pro</h1>
+            </div>
+            <p class="subtitle">Real-time market analysis & validation for your next big startup idea.</p>
+        </header>
+
+        <!-- Input Section -->
+        <main id="input-section" class="glass-card">
+            <form id="idea-form">
+                <div class="input-group">
+                    <label for="idea-input">What's your startup idea?</label>
+                    <textarea id="idea-input" placeholder="e.g., A subscription service for indoor plant care with IoT soil sensors..." required></textarea>
+                </div>
+                <button type="submit" id="submit-btn" class="btn primary-btn">
+                    <span>Validate Idea</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+            <div id="loading" class="hidden">
+                <div class="spinner"></div>
+                <p>Analyzing market, competitors, and trends...</p>
+            </div>
+            <div id="error-message" class="hidden error"></div>
+        </main>
+
+        <!-- Results Section -->
+        <section id="results-section" class="hidden">
+            <div class="results-header">
+                <h2>Validation Results</h2>
+                <button id="reset-btn" class="btn secondary-btn">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    Try Another Idea
+                </button>
+            </div>
+
+            <!-- Scores Container -->
+            <div class="scores-container">
+                <!-- Idea Score Card -->
+                <div class="score-card glass-card standout">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="score-circle-path" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                             <text x="18" y="20.35" class="percentage" id="score-text">0</text>
+                        </svg>
+                    </div>
+                    <div class="score-info">
+                        <h3>Idea Score</h3>
+                        <p>Calculated based on market potential, uniqueness, and feasibility.</p>
+                    </div>
+                </div>
+
+                <!-- Trend Score Card -->
+                <div class="score-card glass-card standout trend-card">
+                    <div class="score-circle">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" id="trend-circle-path" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                             <text x="18" y="20.35" class="percentage" id="trend-text">0</text>
+                        </svg>
+                    </div>
+                    <div class="score-info">
+                        <h3>Trend Score</h3>
+                        <p>Based on live search volume and current market momentum.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-cards">
+                <!-- Target Users -->
+                <div class="glass-card result-card">
+                    <div class="card-icon"><i class="fa-solid fa-users-target"></i></div>
+                    <h3>Target Users</h3>
+                    <p id="res-target-users"></p>
+                </div>
+
+                <!-- Problem Statement -->
+                <div class="glass-card result-card">
+                    <div class="card-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h3>Problem Statement</h3>
+                    <p id="res-problem"></p>
+                </div>
+
+                <!-- Market Potential -->
+                <div class="glass-card result-card">
+                    <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <h3>Market Potential</h3>
+                    <p id="res-market"></p>
+                </div>
+                
+                <!-- Suggestions -->
+                <div class="glass-card result-card">
+                    <div class="card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <h3>Improvement Suggestions</h3>
+                    <p id="res-suggestions"></p>
+                </div>
+            </div>
+
+            <!-- SWOT Analysis -->
+            <div class="glass-card result-card full-width">
+                <div class="card-icon"><i class="fa-solid fa-chart-pie"></i></div>
+                <h3>Visual SWOT Analysis</h3>
+                <div class="swot-visual-container">
+                    <div class="swot-chart-wrapper">
+                        <canvas id="swotChart"></canvas>
+                    </div>
+                    <div class="swot-grid secondary-swot">
+                        <div class="swot-box strengths">
+                            <h4>Strengths</h4>
+                            <ul id="res-strengths"></ul>
+                        </div>
+                        <div class="swot-box weaknesses">
+                            <h4>Weaknesses</h4>
+                            <ul id="res-weaknesses"></ul>
+                        </div>
+                        <div class="swot-box opportunities">
+                            <h4>Opportunities</h4>
+                            <ul id="res-opportunities"></ul>
+                        </div>
+                        <div class="swot-box threats">
+                            <h4>Threats</h4>
+                            <ul id="res-threats"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Failure Risks -->
+            <div class="glass-card result-card full-width risks-card">
+                <div class="card-icon"><i class="fa-solid fa-skull-crossbones"></i></div>
+                <h3>Why This Idea Might Fail</h3>
+                <ul id="res-risks" class="risks-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+
+            <!-- Competitors -->
+            <div class="glass-card result-card full-width">
+                <div class="card-icon"><i class="fa-solid fa-chess-knight"></i></div>
+                <h3>Known Competitors</h3>
+                <ul id="res-competitors" class="competitor-list">
+                    <!-- Populated by JS -->
+                </ul>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
